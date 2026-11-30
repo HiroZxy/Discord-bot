@@ -1,0 +1,10 @@
+{
+  "name": "commerce-local",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "test": "node --test *.test.mjs"
+  },
+  "engines": { "node": ">=24" }
+}
