@@ -56,6 +56,11 @@ export function periodRange(key, today = todayParis(), custom = {}) {
 export function previousPeriod(start, end) { const n = daysBetween(start, end) + 1; return { start: addDays(start, -n), end: addDays(start, -1) }; }
 
 // ---------- Unités et coûts produit ----------
+// Article offert sans expédition (ex. guide PDF en cadeau) : 0 € et requiresShipping=false.
+// Il ne représente aucune pièce physique, sauf si la boutique le déclare explicitement.
+export function isFreeDigitalLine(line) {
+  return line?.requiresShipping === false && Number.isFinite(line.unitPrice) && line.unitPrice === 0;
+}
 export function orderUnits(order, shop = {}) {
   if (!(order.lines || []).length && Number.isInteger(order.units)) return order.units;
   const map = shop.unitsByTitle;
@@ -63,6 +68,7 @@ export function orderUnits(order, shop = {}) {
   let total = 0;
   for (const line of order.lines || []) {
     if (ignored.has(line.title)) continue;
+    if (isFreeDigitalLine(line) && !(map && line.title in map)) continue;
     if (map && Object.keys(map).length) {
       if (!(line.title in map)) return null;
       total += (Number(line.quantity) || 0) * map[line.title];

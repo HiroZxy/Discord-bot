@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
-import { importShopifyOrders, normalizeShopDomain, httpJson, testShopify } from './connectors.mjs';
+import { importShopifyOrders, normalizeOrder, normalizeShopDomain, httpJson, testShopify } from './connectors.mjs';
 import { metaPaged, metaDailySpend, metaHourly } from './meta-reports.mjs';
 import { openStore } from './storage.mjs';
 import { syncMetaShop } from './meta-accounts.mjs';
@@ -208,4 +208,13 @@ test('installation : configuration Claude conservée, plist échappé', () => {
   assert.deepEqual(Object.keys(merged.mcpServers).sort(), ['autre', 'commerce']); assert.equal(merged.theme, 'dark');
   const pl = launchAgentPlist({ label: 'fr.commerce.app', node: '/usr/local/bin/node', script: '/Users/a/Dossier é & co/server.mjs', dir: '/Users/a/Dossier é & co', port: 3000 });
   assert.match(pl, /Dossier é &amp; co/); assert.match(pl, /<key>KeepAlive<\/key><true\/>/); assert.match(pl, /RunAtLoad/);
+});
+
+test('lignes : expédition et prix unitaire importés (cadeau numérique)', () => {
+  const o = normalizeOrder(node(9, { lineItems: { nodes: [
+    { quantity: 2, title: 'Article X', variantTitle: null, requiresShipping: true, originalUnitPriceSet: { shopMoney: { amount: '19.95' } } },
+    { quantity: 1, title: 'Guida', variantTitle: 'Omaggio', requiresShipping: false, originalUnitPriceSet: { shopMoney: { amount: '0.0' } } },
+    { quantity: 1, title: 'Ancien format' }
+  ], pageInfo: { hasNextPage: false } } }), 'fx-1');
+  assert.deepEqual(o.lines.map(l => [l.requiresShipping, l.unitPrice]), [[true, 19.95], [false, 0], [null, null]]);
 });

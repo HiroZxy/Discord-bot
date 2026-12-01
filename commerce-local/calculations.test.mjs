@@ -106,3 +106,17 @@ test('5.8.a ROAS : chaque seuil reconstitue la marge cible ; volume fixe ; seuil
   const s2 = state({ shops: [shop({ grids: [{ effective: '2026-01-01', prices: [4.1], extra: null }] })] });
   assert.equal(roasModel({ state: s2, orders: [order({ lines: [{ quantity: 3, title: 'Article X' }] })], today: '2026-03-10' }).thresholds[0].value, null);
 });
+
+test('cadeau numérique à 0 € sans expédition : 0 pièce, coût connu', () => {
+  const s = shop();
+  const gift = { quantity: 1, title: 'Guida in omaggio', requiresShipping: false, unitPrice: 0 };
+  const o = order({ lines: [{ quantity: 1, title: 'Lot x2' }, gift] });
+  assert.equal(orderUnits(o, s), 2);
+  assert.equal(orderCogs(o, s), 6.3);
+  // Payant ou expédié : reste inconnu tant qu'il n'est pas déclaré.
+  assert.equal(orderCogs(order({ lines: [{ ...gift, unitPrice: 9.9 }] }), s), null);
+  assert.equal(orderCogs(order({ lines: [{ ...gift, requiresShipping: true }] }), s), null);
+  assert.equal(orderCogs(order({ lines: [{ quantity: 1, title: 'Guida in omaggio' }] }), s), null, 'ancienne synchro sans champs');
+  // Une déclaration explicite reste prioritaire.
+  assert.equal(orderUnits(order({ lines: [{ ...gift }] }), shop({ unitsByTitle: { ...s.unitsByTitle, 'Guida in omaggio': 1 } })), 1);
+});
