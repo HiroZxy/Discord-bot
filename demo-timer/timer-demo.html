@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo timer · projet de cours</title>
+<style>
+body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:#fbf7f2;color:#1d2433;display:flex;justify-content:center;padding:40px 16px}
+.wrap{width:100%;max-width:520px}
+.note{font-size:12px;color:#8a6d3b;background:#fff4dc;border:1px dashed #d9b86a;padding:8px 12px;border-radius:8px;margin-bottom:28px}
+.offer{display:flex;align-items:center;gap:14px;font-size:17px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.offer::before,.offer::after{content:'';flex:1;height:2px;background:#e3d6a6}
+.cd{display:inline-flex;gap:3px;font-variant-numeric:tabular-nums;font-weight:800}
+.card{margin-top:18px;border:1px solid #e7dccf;border-radius:10px;background:#fff;padding:16px 18px;display:flex;justify-content:space-between;font-weight:700}
+@media (max-width:420px){.offer{font-size:14px;gap:8px}}
+</style></head><body>
+<div class="wrap">
+  <div class="note">Page de démonstration pour un projet de cours : le compte à rebours repart à 24 h à chaque visite. Ne pas utiliser sur une vraie boutique.</div>
+  <p class="offer"><span>Offre Black Friday :</span><span class="cd"><b id="h">24</b>:<b id="m">00</b>:<b id="s">00</b></span></p>
+  <div class="card"><span>1 Canotta</span><span>€39,90</span></div>
+  <div class="card"><span>Compra 1, 1 in regalo</span><span>€39,90</span></div>
+  <div class="card"><span>Compra 2, 1 in regalo</span><span>€49,90</span></div>
+</div>
+<script>
+// Remise à zéro à chaque chargement de la page : 24 h à partir de l'ouverture.
+var end = Date.now() + 24 * 3600 * 1000;
+var pad = function(n){ return String(n).padStart(2, '0'); };
+function tick(){
+  var s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+  if (s === 0) end = Date.now() + 24 * 3600 * 1000; // reboucle
+  document.getElementById('h').textContent = pad(Math.floor(s / 3600));
+  document.getElementById('m').textContent = pad(Math.floor(s % 3600 / 60));
+  document.getElementById('s').textContent = pad(s % 60);
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body></html>
